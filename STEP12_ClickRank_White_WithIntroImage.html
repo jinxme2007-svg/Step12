@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>STEP12 专家问卷（点击排序 · 白底版+背景图）</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --shadow:0 12px 28px rgba(17,24,39,.10);
+      --radius:16px;
+      --accent:#2563eb;
+      --danger:#dc2626;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"PingFang SC","Microsoft Yahei",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:18px;}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;}
+    .badge{
+      font-size:12px;color:#1f2937;background:#eef2ff;
+      border:1px solid rgba(37,99,235,.25);
+      padding:6px 10px;border-radius:999px;
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;
+      border:1px solid rgba(17,24,39,.12);
+      background:#f9fafb;
+      font-size:12px;color:#374151;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid rgba(17,24,39,.10);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+    h1{font-size:20px;margin:0 0 10px;}
+    h2{font-size:16px;margin:0 0 10px;}
+    p{margin:10px 0;color:#374151;line-height:1.6}
+    .hint{font-size:12px;color:var(--muted)}
+    .row{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;align-items:start;}
+    @media (max-width:900px){.row{grid-template-columns:1fr}}
+    .progress{height:8px;border-radius:999px;background:#eef2ff;overflow:hidden;margin:10px 0 14px}
+    .bar{height:100%;width:0%;background:rgba(37,99,235,.75)}
+
+    .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    @media (min-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
+    .tile{
+      border-radius:14px;
+      border:1px solid rgba(17,24,39,.10);
+      padding:12px 12px;
+      cursor:pointer;
+      user-select:none;
+      transition:transform .06s ease, filter .12s ease, opacity .12s ease, border-color .12s ease;
+      min-height:70px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      box-shadow:0 2px 10px rgba(17,24,39,.05);
+    }
+    .tile:hover{transform:translateY(-1px);border-color:rgba(37,99,235,.35)}
+    .tile:active{transform:translateY(0px);filter:brightness(1.02)}
+    .tile.disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+    .tile .code{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-weight:800;font-size:14px;color:#111827;min-width:18px;
+    }
+    .tile .label{font-size:13px;line-height:1.35;color:#111827;flex:1}
+    .tile .tag{
+      font-size:11px;border:1px solid rgba(17,24,39,.14);
+      background:rgba(255,255,255,.65);
+      padding:4px 8px;border-radius:999px;color:#374151;white-space:nowrap;
+    }
+
+    /* Soft pastel colors */
+    .c0{background:linear-gradient(135deg, rgba(255,99,132,.22), rgba(255,99,132,.06));}
+    .c1{background:linear-gradient(135deg, rgba(54,162,235,.22), rgba(54,162,235,.06));}
+    .c2{background:linear-gradient(135deg, rgba(255,206,86,.25), rgba(255,206,86,.07));}
+    .c3{background:linear-gradient(135deg, rgba(75,192,192,.22), rgba(75,192,192,.06));}
+    .c4{background:linear-gradient(135deg, rgba(153,102,255,.20), rgba(153,102,255,.06));}
+    .c5{background:linear-gradient(135deg, rgba(255,159,64,.22), rgba(255,159,64,.06));}
+    .c6{background:linear-gradient(135deg, rgba(46,204,113,.20), rgba(46,204,113,.06));}
+    .c7{background:linear-gradient(135deg, rgba(231,76,60,.18), rgba(231,76,60,.06));}
+    .c8{background:linear-gradient(135deg, rgba(52,73,94,.14), rgba(52,73,94,.04));}
+    .c9{background:linear-gradient(135deg, rgba(26,188,156,.20), rgba(26,188,156,.06));}
+
+    .side{
+      border-radius:14px;border:1px solid rgba(17,24,39,.10);
+      background:#fafafa;padding:12px;min-height:240px;
+    }
+    .sidehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .sidehead .count{font-size:12px;color:var(--muted)}
+    .ranklist{margin:10px 0 0;padding:0;list-style:none}
+    .rankitem{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 12px;margin:8px 0;border-radius:12px;
+      border:1px solid rgba(17,24,39,.10);
+      background:#ffffff;
+      box-shadow:0 2px 10px rgba(17,24,39,.04);
+    }
+    .rankitem .left{display:flex;align-items:center;gap:10px}
+    .rankitem .num{
+      width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+      font-size:12px;color:#1d4ed8;background:#eff6ff;border:1px solid rgba(37,99,235,.22);
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-weight:700;
+    }
+    .rankitem .abbr{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-weight:900;letter-spacing:.2px;color:#111827;
+    }
+
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{
+      appearance:none;border:1px solid rgba(17,24,39,.14);
+      background:#ffffff;color:#111827;padding:10px 12px;border-radius:12px;cursor:pointer;
+      box-shadow:0 2px 10px rgba(17,24,39,.04);
+    }
+    button:hover{border-color:rgba(37,99,235,.35)}
+    button.primary{
+      background:rgba(37,99,235,.10);
+      border-color:rgba(37,99,235,.35);
+      color:#1d4ed8;font-weight:700;
+    }
+    button.primary:disabled{opacity:.55;cursor:not-allowed}
+    button.danger{
+      background:rgba(220,38,38,.08);
+      border-color:rgba(220,38,38,.22);
+      color:var(--danger);font-weight:700;
+    }
+    button.ghost{background:transparent;box-shadow:none}
+    .toast{
+      margin-top:10px;padding:10px 12px;border-radius:12px;
+      border:1px solid rgba(17,24,39,.10);
+      background:#f9fafb;font-size:13px;color:#374151;
+    }
+    .toast.ok{border-color:rgba(34,197,94,.20);background:rgba(34,197,94,.06)}
+    textarea{
+      width:100%;min-height:90px;padding:10px 12px;border-radius:12px;
+      border:1px solid rgba(17,24,39,.12);
+      background:#ffffff;color:#111827;resize:vertical;
+    }
+    pre{
+      white-space:pre-wrap;background:#f9fafb;border:1px solid rgba(17,24,39,.10);
+      padding:12px;border-radius:12px;overflow:auto;color:#111827;
+    }
+    .footer{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .small{font-size:12px;color:var(--muted)}
+
+    /* Intro image (background chart) */
+    .imgCard{
+      margin-top:12px;
+      border:1px solid rgba(17,24,39,.10);
+      border-radius:14px;
+      background:#ffffff;
+      padding:12px;
+      box-shadow:0 2px 10px rgba(17,24,39,.04);
+    }
+    .imgRow{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      margin-bottom:10px;
+    }
+    .imgTitle{font-weight:700;color:#111827}
+    .imgWrap{
+      border-radius:12px;
+      border:1px dashed rgba(17,24,39,.18);
+      background:#fafafa;
+      overflow:hidden;
+    }
+    .imgWrap img{
+      display:block;
+      width:100%;
+      height:auto;
+      max-height:420px;
+      object-fit:contain;
+      cursor:zoom-in;
+      background:#ffffff;
+    }
+    .imgPlaceholder{
+      padding:14px;
+      color:#6b7280;
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    /* Modal viewer */
+    .modal{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:9999;
+    }
+    .modal.open{display:flex}
+    .modalInner{
+      width:min(1100px, 96vw);
+      max-height:90vh;
+      background:#fff;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 18px 50px rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.2);
+    }
+    .modalHead{
+      padding:10px 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border-bottom:1px solid rgba(17,24,39,.10);
+      background:#f9fafb;
+    }
+    .modalHead .t{font-weight:700;color:#111827;font-size:14px}
+    .modalBody{padding:12px; background:#fff}
+    .modalBody img{
+      width:100%;
+      height:auto;
+      max-height:78vh;
+      object-fit:contain;
+      display:block;
+    }
+    .fileInput{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="badge">白底高可读版 · 首页可展示背景图（适合 iPad 演示）</div>
+      <div class="pill"><span>操作：</span><span style="font-family:ui-monospace">按顺序点色块 → 右侧生成 A-J 缩写</span></div>
+    </div>
+
+    <div class="card">
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div id="app"></div>
+      <div class="footer">
+        <div class="small">提示：自动保存到本地（localStorage），刷新不丢。</div>
+        <div class="small"><button class="ghost" id="resetAllBtn" title="清空本地草稿">清空草稿</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="imgModal" aria-hidden="true">
+    <div class="modalInner" role="dialog" aria-modal="true">
+      <div class="modalHead">
+        <div class="t">调研背景图（点击空白处关闭）</div>
+        <button class="ghost" id="closeModalBtn">关闭</button>
+      </div>
+      <div class="modalBody">
+        <img id="modalImg" alt="背景图放大预览" />
+      </div>
+    </div>
+  </div>
+
+<script>
+const Q1 = [
+  ["A","肌肉保留/身体成分获益"],
+  ["B","减重幅度"],
+  ["C","心血管适应证/获益"],
+  ["D","代谢获益"],
+  ["E","肝脏获益（如脂肪肝相关）"],
+  ["F","价格/支付负担"],
+  ["G","安全性与耐受性"],
+  ["H","中国人群临床数据"],
+  ["I","临床使用经验"],
+  ["J","其他（填写）"]
+];
+const Q2 = [
+  ["A","减重幅度"],
+  ["B","双靶点药物机制优势"],
+  ["C","注射笔/装置便捷性"],
+  ["D","脂肪肝获益"],
+  ["E","中国超重/肥胖BMI界值与适用人群匹配性"],
+  ["F","价格"],
+  ["G","可及性（供应/渠道/院内可开具等）"],
+  ["H","安全性与耐受性"],
+  ["I","OSA 适应证/相关获益"],
+  ["J","其他（填写）"]
+];
+const COLORS = { A:"c0",B:"c1",C:"c2",D:"c3",E:"c4",F:"c5",G:"c6",H:"c7",I:"c8",J:"c9" };
+
+// Local storage keys
+const STORAGE_KEY = "step12_click_rank_white_img_v1";
+const IMG_KEY = STORAGE_KEY + "__intro_image_dataurl";
+
+// State
+const state = load() ?? { step: 0, q1: { ranked: [], other_text: "" }, q2: { ranked: [], other_text: "" } };
+
+// Modal
+const modal = document.getElementById("imgModal");
+const modalImg = document.getElementById("modalImg");
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+modal.addEventListener("click", (e)=>{ if(e.target === modal) closeModal(); });
+document.addEventListener("keydown", (e)=>{ if(e.key==="Escape") closeModal(); });
+
+function openModal(src){
+  modalImg.src = src;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden","false");
+}
+function closeModal(){
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden","true");
+  modalImg.src = "";
+}
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){ return null; } }
+function resetAll(){ localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(IMG_KEY); location.reload(); }
+
+document.getElementById("resetAllBtn").addEventListener("click", () => {
+  if(confirm("确定清空本地草稿（含背景图）吗？")) resetAll();
+});
+
+function getIntroImage(){ return localStorage.getItem(IMG_KEY) || ""; }
+function setIntroImage(dataUrl){
+  if(!dataUrl){ localStorage.removeItem(IMG_KEY); return; }
+  localStorage.setItem(IMG_KEY, dataUrl);
+}
+function setProgress(){
+  const bar = document.getElementById("bar");
+  const pct = [5, 45, 80, 100][state.step] ?? 0;
+  bar.style.width = pct + "%";
+}
+function el(tag, attrs={}, children=[]){
+  const n = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") n.className = v;
+    else if(k==="html") n.innerHTML = v;
+    else if(k.startsWith("on") && typeof v==="function") n.addEventListener(k.slice(2), v);
+    else if(v===null || v===undefined) continue;
+    else n.setAttribute(k, v);
+  }
+  for(const c of children) n.appendChild(typeof c==="string" ? document.createTextNode(c) : c);
+  return n;
+}
+function toast(app, msg){
+  const t = el("div",{class:"toast ok"},[msg]);
+  app.prepend(t);
+  setTimeout(()=>t.remove(), 1800);
+}
+
+function render(){
+  save(); setProgress();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  if(state.step===0) return renderIntro(app);
+  if(state.step===1) return renderQuestion(app, 1, Q1, state.q1);
+  if(state.step===2) return renderQuestion(app, 2, Q2, state.q2);
+  return renderDone(app);
+}
+
+function renderIntro(app){
+  app.appendChild(el("h1",{},["STEP 12 专家问卷（点击排序·白底版）"]));
+  app.appendChild(el("p",{},[
+    "最新发布的 STEP 12 研究结果显示，司美格鲁肽 2.4mg 在较低 BMI 的中国超重肥胖患者中（平均 BMI 27.9 kg/m²，平均体重 78 kg）减重效果显著；身体成分数据（DXA）显示减轻的体重约 3/4 来源于脂肪组织。"
+  ]));
+  app.appendChild(el("p",{},[
+    "互动方式：先看下方“调研背景图”，再进入题目。答题时：屏幕左侧/上方显示 A–J 彩色选项块，请按心中优先顺序依次点击；右侧将自动生成排序结果（仅用字母缩写）。"
+  ]));
+
+  // Image card
+  const imgCard = el("div",{class:"imgCard"},[]);
+  const imgRow = el("div",{class:"imgRow"},[
+    el("div",{class:"imgTitle"},["调研背景图（首页展示）"]),
+    (() => {
+      const group = el("div",{class:"btns", style:"margin-top:0"},[]);
+      const fileId = "introImgInput";
+      const input = el("input",{id:fileId, class:"fileInput", type:"file", accept:"image/*"});
+      const pickBtn = el("button",{class:"primary", onclick:()=>input.click()},["选择图片"]);
+      const clearBtn = el("button",{class:"danger", onclick:()=>{
+        if(confirm("确定移除背景图吗？")){
+          setIntroImage("");
+          render();
+        }
+      }},["移除图片"]);
+      input.addEventListener("change", async (e)=>{
+        const f = e.target.files && e.target.files[0];
+        if(!f) return;
+        // 读取为 dataURL，离线可用（保存到本地 storage）
+        const reader = new FileReader();
+        reader.onload = () => {
+          try{
+            const dataUrl = String(reader.result || "");
+            // 简单限制：超过 ~6MB 时提示（iOS storage 容量可能受限）
+            if(dataUrl.length > 6_000_000){
+              alert("图片太大，建议先压缩到 1–2MB 再导入（否则 iPad 可能保存失败）。");
+            }
+            setIntroImage(dataUrl);
+            toast(app, "背景图已保存到本机，下次打开会自动显示。");
+            render();
+          }catch(err){
+            alert("导入失败，请换一张图片再试。");
+          }
+        };
+        reader.readAsDataURL(f);
+      });
+      group.appendChild(pickBtn);
+      group.appendChild(clearBtn);
+      group.appendChild(input);
+      return group;
+    })()
+  ]);
+  imgCard.appendChild(imgRow);
+
+  const imgWrap = el("div",{class:"imgWrap"},[]);
+  const src = getIntroImage();
+  if(src){
+    const img = el("img",{src:src, alt:"STEP12 DXA/身体成分背景图（点击可放大）"});
+    img.addEventListener("click", ()=>openModal(src));
+    imgWrap.appendChild(img);
+  }else{
+    imgWrap.appendChild(el("div",{class:"imgPlaceholder"},[
+      "尚未导入图片。点击右上角“选择图片”，从 iPad 相册或文件中选取你刚才那张图；导入后会保存到本机，下次打开自动展示。",
+      "\n（提示：如图片过大，建议先压缩到 1–2MB 以保证保存稳定。）"
+    ]));
+  }
+  imgCard.appendChild(imgWrap);
+  app.appendChild(imgCard);
+
+  app.appendChild(el("div",{class:"btns"},[
+    el("button",{class:"primary", onclick:()=>{state.step=1; render();}},["开始题1"]),
+    el("button",{onclick:()=>{state.step=3; render();}},["查看已保存结果（如有）"])
+  ]));
+}
+
+function addRank(answer, code){
+  if(answer.ranked.includes(code)) return false;
+  answer.ranked.push(code);
+  return true;
+}
+function undo(answer){
+  const last = answer.ranked.pop();
+  if(last==="J") answer.other_text = "";
+}
+function clearAnswer(answer){
+  answer.ranked = [];
+  answer.other_text = "";
+}
+
+function renderQuestion(app, qnum, options, answer){
+  const title = qnum===1
+    ? "题1：优先选择诺和盈（司美格鲁肽2.4mg）的因素"
+    : "题2：优先选择其他减重药物的因素";
+
+  app.appendChild(el("h2",{},[title]));
+  app.appendChild(el("div",{class:"pill"},[
+    el("span",{},["请按优先顺序依次点击彩色块（可选任意数量，直到你觉得够）"])
+  ]));
+
+  const row = el("div",{class:"row"},[]);
+  const left = el("div",{},[]);
+  const right = el("div",{},[]);
+
+  left.appendChild(el("div",{class:"tiles"}, options.map(([code,label])=>{
+    const disabled = answer.ranked.includes(code);
+    const tagText = disabled ? "已选" : "点击选择";
+    const tile = el("div",{class:`tile ${COLORS[code]||"c8"} ${disabled?"disabled":""}`, "data-code":code},[
+      el("div",{class:"code"},[code]),
+      el("div",{class:"label"},[label]),
+      el("div",{class:"tag"},[tagText])
+    ]);
+    tile.addEventListener("click", ()=>{
+      if(disabled) return;
+      addRank(answer, code);
+      if(code==="J") toast(app, "已选择 J（其他）。如需可在右侧填写说明。");
+      render();
+    });
+    return tile;
+  })));
+
+  const head = el("div",{class:"sidehead"},[
+    el("div",{class:"pill"},[el("span",{},["当前排序（字母缩写）"])]),
+    el("div",{class:"count"},["已选：", String(answer.ranked.length), " / ", String(options.length)])
+  ]);
+  const side = el("div",{class:"side"},[head]);
+
+  const list = el("ol",{class:"ranklist"},[]);
+  if(answer.ranked.length===0){
+    list.appendChild(el("div",{class:"hint"},["请从左侧点击选择。点击顺序即优先顺序。"]));
+  }else{
+    answer.ranked.forEach((code, idx)=>{
+      list.appendChild(el("li",{class:"rankitem"},[
+        el("div",{class:"left"},[
+          el("div",{class:"num"},[String(idx+1)]),
+          el("div",{class:"abbr"},[code])
+        ]),
+        el("div",{class:"tag"},["已加入"])
+      ]));
+    });
+  }
+  side.appendChild(list);
+
+  if(answer.ranked.includes("J")){
+    side.appendChild(el("div",{style:"margin-top:10px"},[
+      el("div",{class:"hint"},["J 其他（可选填写）："]),
+      (()=>{ 
+        const ta = el("textarea",{placeholder:"请简要说明（可选）"},[]);
+        ta.value = answer.other_text || "";
+        ta.addEventListener("input",(e)=>{answer.other_text = e.target.value; save();});
+        return ta;
+      })()
+    ]));
+  }
+
+  side.appendChild(el("div",{class:"btns"},[
+    el("button",{onclick:()=>{ if(answer.ranked.length===0) return; undo(answer); render(); }},["撤销上一步"]),
+    el("button",{class:"danger", onclick:()=>{ if(confirm("确定清空本题选择并重新开始吗？")){ clearAnswer(answer); render(); } }},["清空重选"])
+  ]));
+
+  side.appendChild(el("div",{class:"btns"},[
+    el("button",{onclick:()=>{ state.step = (qnum===1 ? 0 : 1); render(); }},["返回"]),
+    qnum===1
+      ? el("button",{class:"primary", onclick:()=>{ state.step=2; render(); }},["进入题2"])
+      : el("button",{class:"primary", onclick:()=>{ state.step=3; render(); }},["完成/生成结果"])
+  ]));
+
+  right.appendChild(side);
+  row.appendChild(left); row.appendChild(right);
+  app.appendChild(row);
+
+  app.appendChild(el("div",{class:"toast ok"},["提示：点错可“撤销上一步”；想重来可“清空重选”。"]));
+}
+
+function downloadJSON(obj){
+  const blob = new Blob([JSON.stringify(obj,null,2)], {type:"application/json;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download="step12_click_rank_result.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function downloadCSV(obj){
+  const toRow = (q, prefix) => {
+    const out = {};
+    for(let i=0;i<10;i++) out[`${prefix}_rank${i+1}`] = q.ranked[i] || "";
+    out[`${prefix}_ranked`] = q.ranked.join("|");
+    out[`${prefix}_other_text`] = (q.other_text || "").replaceAll('"','""');
+    return out;
+  };
+  const result = { ...toRow(obj.q1, "q1"), ...toRow(obj.q2, "q2"), submitted_at: obj.meta.submitted_at };
+  const cols = Object.keys(result);
+  const line = cols.map(c => `"${String(result[c] ?? "").replaceAll('"','""')}"`).join(",");
+  const csv = cols.join(",") + "\n" + line + "\n";
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download="step12_click_rank_result.csv"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+function renderDone(app){
+  app.appendChild(el("h2",{},["结果生成（仅本地，不上传）"]));
+
+  const result = {
+    q1: { ranked: state.q1.ranked, other_text: state.q1.other_text || "" },
+    q2: { ranked: state.q2.ranked, other_text: state.q2.other_text || "" },
+    meta: { submitted_at: new Date().toISOString() }
+  };
+
+  app.appendChild(el("p",{},["演示结束后可下载结果："]));
+  app.appendChild(el("pre",{},[JSON.stringify(result, null, 2)]));
+
+  app.appendChild(el("div",{class:"btns"},[
+    el("button",{class:"primary", onclick:()=>downloadJSON(result)},["下载 JSON"]),
+    el("button",{onclick:()=>downloadCSV(result)},["下载 CSV"]),
+    el("button",{onclick:()=>{state.step=1; render();}},["返回修改"]),
+    el("button",{onclick:()=>{state.step=0; render();}},["回到首页"])
+  ]));
+}
+
+render();
+</script>
+</body>
+</html>
